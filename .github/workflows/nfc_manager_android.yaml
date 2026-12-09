@@ -37,7 +37,7 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca
         with:
-          version: "2026.11.15"
+          version: "2026.12.6"
           install_args: flutter
 
       - name: Cache flutter dependencies
@@ -95,7 +95,7 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca
         with:
-          version: "2026.11.15"
+          version: "2026.12.6"
           install: false
           cache: false
 
@@ -138,7 +138,7 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca
         with:
-          version: "2026.11.15"
+          version: "2026.12.6"
           install_args: flutter java aqua:ktlint/ktlint
 
       - name: Cache flutter dependencies
