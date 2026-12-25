@@ -16,6 +16,8 @@ import 'package:nfc_manager_platform_interface/nfc_manager_platform_interface.da
 ///   engine. Feature checks throw it as a [PlatformException].
 /// * `NFC_ERROR`: the NFC reader failed unexpectedly or discovery started
 ///   without an attached Android activity.
+/// * `NFC_SETTINGS_UNAVAILABLE`: [openNfcSettings] was called without an
+///   attached Android activity, or no app can open the settings.
 /// * `INVALID_EVENT_PAYLOAD`: discovery or HCE received a non-string event.
 /// * `UNKNOWN_HCE_STATUS`: the HCE stream received an event name this
 ///   version does not know; the message holds that name.
@@ -62,6 +64,15 @@ final class NfcManagerAndroidPlatform extends NfcManagerPlatform {
 
   @override
   Future<bool> isNfcEnabled() => _hostApi.isNfcEnabled();
+
+  @override
+  Future<void> openNfcSettings() async {
+    try {
+      await _hostApi.openNfcSettings();
+    } on PlatformException catch (e, stackTrace) {
+      Error.throwWithStackTrace(_toNfcException(e), stackTrace);
+    }
+  }
 
   @override
   Stream<String> startDiscovery({Duration? timeout}) => discoveryEventChannel

@@ -8,8 +8,7 @@ import 'package:nfc_manager_platform_interface/nfc_manager_platform_interface.da
 /// behavior described here is Android's. On a platform without an
 /// implementation, every method throws [UnimplementedError] synchronously.
 ///
-/// Futures can complete with `MissingPluginException` if the native plugin is
-/// missing, and [isHceSupported], [isNfcSupported] and [isNfcEnabled] with
+/// [isHceSupported], [isNfcSupported] and [isNfcEnabled] complete with a
 /// `PlatformException` if the native call fails. Other errors are
 /// [NfcException] subtypes; [NfcUnknownException.code] identifies one without
 /// a dedicated subtype. Treat [NfcException.message] as untrusted diagnostic
@@ -34,6 +33,17 @@ class NfcManager {
   /// Checks if NFC is enabled on the device. Returns false without an NFC
   /// adapter.
   Future<bool> isNfcEnabled() => _platform.isNfcEnabled();
+
+  /// Opens the NFC settings panel on Android 10 or later, or the NFC settings
+  /// page on earlier versions.
+  ///
+  /// Completes when settings launch. Check [isNfcEnabled] again when the app
+  /// resumes.
+  ///
+  /// Throws [NfcNotSupportedException] without an NFC adapter, or
+  /// [NfcUnknownException] with code `NFC_SETTINGS_UNAVAILABLE` if the settings
+  /// can't be opened.
+  Future<void> openNfcSettings() => _platform.openNfcSettings();
 
   /// Discovers ISO-DEP tags and returns a stream of their identifiers.
   ///

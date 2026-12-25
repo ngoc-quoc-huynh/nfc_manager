@@ -26,6 +26,8 @@ abstract class NfcManagerHostApi {
 
   bool isNfcEnabled();
 
+  void openNfcSettings();
+
   /// Sends an APDU command to the connected tag and returns its response.
   @asyncCallback
   Uint8List sendCommand(Uint8List command);

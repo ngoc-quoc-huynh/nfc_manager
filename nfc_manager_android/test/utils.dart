@@ -9,6 +9,7 @@ const _hostApiMethods = [
   'isHceSupported',
   'isNfcSupported',
   'isNfcEnabled',
+  'openNfcSettings',
   'sendCommand',
 ];
 

@@ -13,6 +13,7 @@ class ExceptionsTest {
             PinBlockedException(),
             IsoDepNotSupportedException(),
             NfcNotSupportedException(),
+            NfcSettingsUnavailableException(),
             TagConnectionException(),
             UnexpectedNfcException(),
         ).forEach { exception -> assertEquals(expectedCode(exception), exception.code) }
@@ -29,6 +30,7 @@ class ExceptionsTest {
             is PinBlockedException -> "PIN_BLOCKED"
             is IsoDepNotSupportedException -> "ISO_DEP_NOT_SUPPORTED"
             is NfcNotSupportedException -> "NFC_NOT_SUPPORTED"
+            is NfcSettingsUnavailableException -> "NFC_SETTINGS_UNAVAILABLE"
             is TagConnectionException -> "TAG_CONNECTION_FAILED"
             is UnexpectedNfcException -> "NFC_ERROR"
         }

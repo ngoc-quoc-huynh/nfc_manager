@@ -130,6 +130,23 @@ class NfcManagerHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
+  Future<void> openNfcSettings() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.nfc_manager_android.NfcManagerHostApi.openNfcSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
   /// Sends an APDU command to the connected tag and returns its response.
   Future<Uint8List> sendCommand(Uint8List command) async {
     final pigeonVar_channelName =

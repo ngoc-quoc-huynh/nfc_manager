@@ -45,6 +45,13 @@ abstract class NfcManagerPlatform extends PlatformInterface {
   Future<bool> isNfcEnabled() =>
       throw UnimplementedError('isNfcEnabled() has not been implemented.');
 
+  /// Opens NFC settings and completes when they launch.
+  ///
+  /// Report [NfcNotSupportedException] if the device lacks NFC or
+  /// [NfcUnknownException] if settings can't be opened.
+  Future<void> openNfcSettings() =>
+      throw UnimplementedError('openNfcSettings() has not been implemented.');
+
   /// Discovers ISO-DEP tags and returns a stream of their identifiers.
   ///
   /// Start discovery when the stream is listened to. Emit an identifier

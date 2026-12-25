@@ -17,12 +17,14 @@ Before creating a pull request, please follow these steps:
 2. **Create your branch**: Start your new branch from `main` (e.g., `git checkout -b feature/your-feature`).
 3. **Install the tools**: Install Flutter, JDK 21, and ktlint, then run `flutter pub get` in each package you change.
 4. **Add tests**: If you’ve fixed a bug or added new functionality, please include tests.
-5. **Format, analyze, and test**: In each package you change, run `make style` and `make test`. For Kotlin changes,
+5. **Update changelogs**: For user-facing changes, add an entry under `Unreleased` in each affected package’s
+   `CHANGELOG.md`. Include migration steps for breaking changes.
+6. **Format, analyze, and test**: In each package you change, run `make style` and `make test`. For Kotlin changes,
    also run them in `nfc_manager_android/android`. After changing `nfc_manager_android/pigeons/messages.dart`, run
    `make pigeon` in `nfc_manager_android` and commit the generated files.
-6. **Create the pull request**: Submit your PR and include a detailed description of the changes made. State whether you
+7. **Create the pull request**: Submit your PR and include a detailed description of the changes made. State whether you
    tested NFC or HCE on a physical device, because unit tests do not cover hardware behavior.
-7. **Verify status checks**: Ensure all status checks are passing before finalizing your PR.
+8. **Verify status checks**: Ensure all status checks are passing before finalizing your PR.
 
 ## Commit messages
 

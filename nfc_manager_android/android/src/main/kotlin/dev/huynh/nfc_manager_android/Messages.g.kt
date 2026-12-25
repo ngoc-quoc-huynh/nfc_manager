@@ -69,6 +69,7 @@ interface NfcManagerHostApi {
   fun isHceSupported(): Boolean
   fun isNfcSupported(): Boolean
   fun isNfcEnabled(): Boolean
+  fun openNfcSettings()
   /** Sends an APDU command to the connected tag and returns its response. */
   fun sendCommand(command: ByteArray, callback: (Result<ByteArray>) -> Unit)
 
@@ -117,6 +118,22 @@ interface NfcManagerHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.isNfcEnabled())
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nfc_manager_android.NfcManagerHostApi.openNfcSettings$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openNfcSettings()
+              listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
             }

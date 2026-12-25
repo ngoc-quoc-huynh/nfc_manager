@@ -52,6 +52,13 @@ internal class NfcNotSupportedException :
         "This device does not support NFC.",
     )
 
+/** No activity is attached, or no app can open the NFC settings. */
+internal class NfcSettingsUnavailableException :
+    NfcException(
+        "NFC_SETTINGS_UNAVAILABLE",
+        "No activity is attached, or no app can open the NFC settings.",
+    )
+
 /** No tag is connected, the connection failed, or the tag was lost. */
 internal class TagConnectionException :
     NfcException(

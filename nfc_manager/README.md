@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/ngoc-quoc-huynh/nfc_manager
       path: nfc_manager
-      ref: v2.0.0
+      ref: v2.1.0
 ```
 
 It requires Flutter 3.44 and Dart 3.12 or later. The Android implementation and
@@ -37,8 +37,12 @@ const nfcManager = NfcManager();
 
 ## Read a tag
 
-Check `isNfcEnabled()`, then listen to `startDiscovery()`. Each event is the ID
-of a connected tag, and `sendCommand()` talks to that tag:
+1. Check `isNfcSupported()`. Stop if it returns `false`.
+2. Check `isNfcEnabled()`. If NFC is off, call `openNfcSettings()` and
+   check `isNfcEnabled()` again when the app resumes.
+
+Once NFC is on, listen to `startDiscovery()` for connected tag IDs.
+Use `sendCommand()` to communicate with the connected tag.
 
 ```dart
 final subscription = nfcManager.startDiscovery().listen((tagId) async {

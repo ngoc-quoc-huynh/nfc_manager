@@ -13,6 +13,7 @@ void main() {
     expect(defaultPlatform.isHceSupported, throwsUnimplementedError);
     expect(defaultPlatform.isNfcSupported, throwsUnimplementedError);
     expect(defaultPlatform.isNfcEnabled, throwsUnimplementedError);
+    expect(defaultPlatform.openNfcSettings, throwsUnimplementedError);
     expect(defaultPlatform.startDiscovery, throwsUnimplementedError);
     expect(
       () => defaultPlatform.sendCommand(

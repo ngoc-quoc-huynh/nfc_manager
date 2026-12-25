@@ -1,6 +1,10 @@
 package dev.huynh.nfc_manager_android
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.nfc.NfcAdapter
+import android.provider.Settings
 import androidx.annotation.VisibleForTesting
 import dev.huynh.nfc_manager_android.hce.HostCardEmulationStreamHandler
 import dev.huynh.nfc_manager_android.reader.DiscoveryStreamHandler
@@ -20,6 +24,9 @@ class NfcManagerPlugin :
     private lateinit var hostCardEmulationEventChannel: EventChannel
 
     private var nfcAdapter: NfcAdapter? = null
+
+    /** The attached activity, or null without one. */
+    private var activity: Activity? = null
 
     @VisibleForTesting
     internal lateinit var featureChecker: FeatureChecker
@@ -69,6 +76,7 @@ class NfcManagerPlugin :
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        activity = binding.activity
         tagReader =
             TagReader(
                 nfcAdapter = nfcAdapter,
@@ -81,6 +89,7 @@ class NfcManagerPlugin :
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = onAttachedToActivity(binding)
 
     override fun onDetachedFromActivity() {
+        activity = null
         tagReader?.dispose()
         tagReader = null
     }
@@ -90,6 +99,17 @@ class NfcManagerPlugin :
     override fun isNfcSupported() = featureChecker.isNfcSupported()
 
     override fun isNfcEnabled() = featureChecker.isNfcEnabled()
+
+    override fun openNfcSettings() {
+        if (!isNfcSupported()) throw NfcNotSupportedException().toFlutterError()
+        val activity = activity ?: throw NfcSettingsUnavailableException().toFlutterError()
+        val action = if (featureChecker.supportsNfcPanel()) Settings.Panel.ACTION_NFC else Settings.ACTION_NFC_SETTINGS
+        try {
+            activity.startActivity(Intent(action))
+        } catch (_: ActivityNotFoundException) {
+            throw NfcSettingsUnavailableException().toFlutterError()
+        }
+    }
 
     override fun sendCommand(
         command: ByteArray,

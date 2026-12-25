@@ -80,6 +80,28 @@ void main() {
     });
   }
 
+  group('openNfcSettings', () {
+    test('calls the platform.', () async {
+      when(
+        mockPlatform.openNfcSettings,
+      ).thenAnswer((_) => Future<void>.value());
+
+      await expectLater(nfcManager.openNfcSettings(), completes);
+      verify(mockPlatform.openNfcSettings).called(1);
+    });
+
+    test('forwards platform errors.', () async {
+      when(
+        mockPlatform.openNfcSettings,
+      ).thenAnswer((_) async => throw _error);
+
+      await expectLater(
+        nfcManager.openNfcSettings(),
+        throwsA(same(_error)),
+      );
+    });
+  });
+
   group('startDiscovery', () {
     for (final (description, timeout) in [
       ('a zero', Duration.zero),

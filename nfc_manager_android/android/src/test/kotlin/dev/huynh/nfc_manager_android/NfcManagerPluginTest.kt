@@ -1,9 +1,13 @@
 package dev.huynh.nfc_manager_android
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.nfc.NfcAdapter
+import android.os.Build
+import android.provider.Settings
 import android.util.Log
 import dev.huynh.nfc_manager_android.hce.HostCardEmulationService
 import dev.huynh.nfc_manager_android.hce.HostCardEmulationSessionHolder
@@ -21,11 +25,13 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.StandardMethodCodec
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
+import org.mockito.Mockito.mockConstruction
 import org.mockito.Mockito.mockStatic
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
@@ -70,6 +76,59 @@ class NfcManagerPluginTest {
                 assertEquals(listOf(supported), channels.request(method))
             }
         }
+    }
+
+    @Test
+    fun `openNfcSettings opens the settings page before Android 10 and the panel from Android 10`() {
+        val channels = PluginChannels()
+        val mockActivity = mock<Activity>()
+        channels.attachActivity(mockActivity)
+        listOf(
+            Build.VERSION_CODES.P to Settings.ACTION_NFC_SETTINGS,
+            Build.VERSION_CODES.Q to Settings.Panel.ACTION_NFC,
+        ).forEach { (sdkInt, action) ->
+            plugin.featureChecker = FeatureChecker(mock(), mock(), sdkInt)
+            mockConstruction(Intent::class.java) { _, context ->
+                assertEquals(action, context.arguments().single())
+            }.use { intents ->
+                assertEquals(listOf<Any?>(null), channels.request("openNfcSettings"))
+                verify(mockActivity).startActivity(intents.constructed().single())
+            }
+        }
+    }
+
+    @Test
+    fun `openNfcSettings reports NFC_NOT_SUPPORTED without an NFC adapter`() {
+        val channels = PluginChannels(nfcAdapter = null)
+        channels.attachActivity()
+
+        assertEquals(
+            listOf("NFC_NOT_SUPPORTED", "This device does not support NFC.", null),
+            channels.request("openNfcSettings"),
+        )
+    }
+
+    @Test
+    fun `openNfcSettings reports an error without an activity`() {
+        val channels = PluginChannels()
+        channels.attachActivity()
+        plugin.onDetachedFromActivity()
+
+        assertEquals(
+            listOf("NFC_SETTINGS_UNAVAILABLE", "No activity is attached, or no app can open the NFC settings.", null),
+            channels.request("openNfcSettings"),
+        )
+    }
+
+    @Test
+    fun `openNfcSettings reports an error when no app can open the settings`() {
+        val channels = PluginChannels()
+        channels.attachActivity(mock { on { startActivity(any()) } doThrow ActivityNotFoundException() })
+
+        assertEquals(
+            listOf("NFC_SETTINGS_UNAVAILABLE", "No activity is attached, or no app can open the NFC settings.", null),
+            channels.request("openNfcSettings"),
+        )
     }
 
     @Test
@@ -289,7 +348,9 @@ class NfcManagerPluginTest {
     }
 
     /** Attaches [plugin] to an engine with a mock messenger and records each channel's handler. */
-    private inner class PluginChannels {
+    private inner class PluginChannels(
+        nfcAdapter: NfcAdapter? = mock(),
+    ) {
         val messenger = mock<BinaryMessenger>()
         private val handlers = mutableMapOf<String, BinaryMessenger.BinaryMessageHandler?>()
         private val context = mock<Context> { on { packageManager } doReturn mock<PackageManager>() }
@@ -305,7 +366,7 @@ class NfcManagerPluginTest {
                 null
             }
             mockStatic(NfcAdapter::class.java).use {
-                it.`when`<NfcAdapter> { NfcAdapter.getDefaultAdapter(context) }.thenReturn(mock<NfcAdapter>())
+                it.`when`<NfcAdapter> { NfcAdapter.getDefaultAdapter(context) }.thenReturn(nfcAdapter)
                 plugin.onAttachedToEngine(binding)
             }
         }
@@ -343,17 +404,17 @@ class NfcManagerPluginTest {
             return assertNotNull(reply)
         }
 
-        fun attachActivity() = plugin.onAttachedToActivity(activityBinding())
+        fun attachActivity(activity: Activity = mock()) = plugin.onAttachedToActivity(activityBinding(activity))
 
-        fun reattachActivityForConfigChanges() = plugin.onReattachedToActivityForConfigChanges(activityBinding())
+        fun reattachActivityForConfigChanges() = plugin.onReattachedToActivityForConfigChanges(activityBinding(mock()))
 
         fun detachEngine() = plugin.onDetachedFromEngine(binding)
 
-        private fun activityBinding() = mock<ActivityPluginBinding> { on { activity } doReturn mock<Activity>() }
+        private fun activityBinding(attached: Activity) = mock<ActivityPluginBinding> { on { activity } doReturn attached }
     }
 
     private companion object {
-        val HOST_API_METHODS = listOf("isHceSupported", "isNfcSupported", "isNfcEnabled", "sendCommand")
+        val HOST_API_METHODS = listOf("isHceSupported", "isNfcSupported", "isNfcEnabled", "openNfcSettings", "sendCommand")
         const val DISCOVERY_CHANNEL = "dev.huynh/nfc_manager_android/discovery"
         const val HCE_CHANNEL = "dev.huynh/nfc_manager_android/host_card_emulation"
         val methodCodec: StandardMethodCodec = StandardMethodCodec.INSTANCE

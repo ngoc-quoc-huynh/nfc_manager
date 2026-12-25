@@ -45,6 +45,53 @@ void main() {
     });
   }
 
+  group('openNfcSettings', () {
+    test('calls openNfcSettings.', () async {
+      var calls = 0;
+      setMockHostApiHandler('openNfcSettings', (message) {
+        expect(message, isNull);
+        calls++;
+        return [null];
+      });
+
+      await nfcManager.openNfcSettings();
+
+      expect(calls, 1);
+    });
+
+    test('throws NfcNotSupportedException without an NFC adapter.', () async {
+      setMockHostApiHandler(
+        'openNfcSettings',
+        (_) => ['NFC_NOT_SUPPORTED', 'This device does not support NFC.', null],
+      );
+
+      await expectLater(
+        nfcManager.openNfcSettings(),
+        throwsA(const NfcNotSupportedException()),
+      );
+    });
+
+    test(
+      'preserves the code and message when settings are unavailable.',
+      () async {
+        setMockHostApiHandler(
+          'openNfcSettings',
+          (_) => ['NFC_SETTINGS_UNAVAILABLE', 'native text', null],
+        );
+
+        await expectLater(
+          nfcManager.openNfcSettings(),
+          throwsA(
+            const NfcUnknownException(
+              code: 'NFC_SETTINGS_UNAVAILABLE',
+              message: 'native text',
+            ),
+          ),
+        );
+      },
+    );
+  });
+
   group('startDiscovery', () {
     test('continues after a non-string discovery event.', () async {
       nfcManager.discoveryEventChannel.setMockStream(
