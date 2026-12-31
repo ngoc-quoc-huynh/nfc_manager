@@ -6,7 +6,8 @@
   ],
   "semanticCommits": "enabled",
   "patch": {
-    "automerge": true
+    "automerge": true,
+    "platformAutomerge": false
   },
   "packageRules": [
     {
